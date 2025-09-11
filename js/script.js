@@ -22,6 +22,78 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // portfolio
+    document.addEventListener('DOMContentLoaded', function () {
+            const filterContainer = document.querySelector('.portfolio-filters');
+            const portfolioGrid = document.getElementById('portfolio-grid');
+            const portfolioItems = document.querySelectorAll('.portfolio-item');
+
+            // Fungsi untuk menampilkan item dengan efek fade
+            function showItems(items) {
+                items.forEach(item => {
+                    item.style.display = 'block';
+                    // Paksa browser untuk merender perubahan display sebelum mengubah opacity
+                    item.offsetHeight;
+                    item.style.opacity = '1';
+                });
+            }
+
+            // Fungsi untuk menyembunyikan item dengan efek fade
+            function hideItems(items) {
+                items.forEach(item => {
+                    item.style.opacity = '0';
+                });
+                setTimeout(() => {
+                    items.forEach(item => item.style.display = 'none');
+                }, 300); // Harus sama dengan durasi transisi
+            }
+
+            // Fungsi utama untuk memfilter item
+            function filterPortfolio(filterValue) {
+                // Sembunyikan semua item yang tidak sesuai dengan filter
+                const itemsToHide = Array.from(portfolioItems).filter(item => {
+                    return filterValue !== 'all' && !item.classList.contains(filterValue);
+                });
+                hideItems(itemsToHide);
+
+                // Tampilkan semua item yang sesuai dengan filter
+                const itemsToShow = Array.from(portfolioItems).filter(item => {
+                    return filterValue === 'all' || item.classList.contains(filterValue);
+                });
+
+                // Set tinggi grid agar tidak bergeser saat transisi
+                const currentHeight = portfolioGrid.offsetHeight;
+                portfolioGrid.style.height = `${currentHeight}px`;
+
+                // Tunda sedikit untuk memungkinkan transisi menyembunyikan item
+                setTimeout(() => {
+                    showItems(itemsToShow);
+
+                    // Hitung tinggi baru setelah item yang akan ditampilkan berada di DOM
+                    const newHeight = portfolioGrid.scrollHeight;
+                    portfolioGrid.style.height = `${newHeight}px`;
+                }, 300); // Harus sama dengan durasi transisi menyembunyikan
+
+                // Kembalikan tinggi ke auto setelah transisi selesai
+                setTimeout(() => {
+                    portfolioGrid.style.height = 'auto';
+                }, 800); // Sesuaikan durasi total transisi
+            }
+
+            // Tampilkan semua item saat halaman pertama kali dimuat
+            filterPortfolio('all');
+
+            // Event listener untuk tombol filter
+            filterContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn')) {
+                    filterContainer.querySelector('.active').classList.remove('active');
+                    e.target.classList.add('active');
+                    const filterValue = e.target.getAttribute('data-filter');
+                    filterPortfolio(filterValue);
+                }
+            });
+        });
+
     // --- Form Validation (for contact.html) ---
     const contactForm = document.getElementById("contactForm");
     if (contactForm) {
